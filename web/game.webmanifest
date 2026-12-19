@@ -1,0 +1,16 @@
+{
+  "name":"F87 Lab · M2 Competition",
+  "short_name":"F87 Lab",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "description":"A driving simulator with interactive mechanical cutaways and a crash lab.",
+  "display":"standalone",
+  "orientation":"landscape",
+  "background_color":"#0b0d10",
+  "theme_color":"#0c0e11",
+  "icons":[
+    {"src":"media/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"media/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

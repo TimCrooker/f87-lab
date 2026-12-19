@@ -1,0 +1,132 @@
+// Isolated, ephemeral Chrome and loopback fixture. No user profile, external scripts or account access.
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import fs from 'node:fs'
+import path from 'node:path'
+import {createRequire} from 'node:module'
+import {setTimeout as wait} from 'node:timers/promises'
+const require=createRequire(import.meta.url)
+const chrome=require('puppeteer-core')
+const expected=JSON.parse(fs.readFileSync('dist/version.json'))
+const rel=JSON.parse(fs.readFileSync('dist/release.json'))
+const types={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',ttf:'font/ttf',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml'}
+const entry='/f87-lab/'
+const remote=process.env.GAME_BASE
+let requests=0,blocked=false
+const server=createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://local.invalid').pathname
+  const item=pathname.substring(entry.length)||'index.html'
+  const file=path.join('dist',item)
+  if(!pathname.startsWith(entry)||item.includes('..')||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
+  if(item.startsWith('blocks/'))requests++
+  if(blocked)return res.writeHead(503).end()
+  res.writeHead(200,{'Content-Type':types[item.split('.').pop()]||'application/octet-stream','Cache-Control':'no-cache'})
+  fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res)
+})
+let browser
+const out=process.env.GAME_REPORTS||'reports'
+const click=(p,selector)=>p.evaluate(s=>document.querySelector(s).click(),selector)
+const data=page=>page.evaluate(()=>({size:document.querySelector('#size')?.innerText, message:document.querySelector('#note')?.innerText,loading:document.querySelector('#loadcopy')?.innerText,error:document.querySelector('#error')?.innerText,progress:document.querySelector('#numbers')?.innerText,worker:navigator.serviceWorker?.controller?.scriptURL,revision:window.studio?.revision,title:document.title}))
+let page,errors=[]
+const start=Date.now()
+function report(...s){console.log(((Date.now()-start)/1000).toFixed(1)+'s',...s)}
+try{
+ if(!remote){server.listen(0,'127.0.0.1');await once(server,'listening')}
+ const url=remote||'http://127.0.0.1:'+server.address().port+entry
+ assert(url.endsWith(entry))
+ fs.mkdirSync(out,{recursive:true})
+ const extras=process.env.GAME_FLAGS?require(process.env.GAME_FLAGS):[]
+ browser=await chrome.launch({
+   executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',
+   headless:extras.length?'shell':true,protocolTimeout:240000,
+   args:[...extras,'--mute-audio','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-angle=swiftshader'],
+   defaultViewport:{width:1440,height:900,deviceScaleFactor:1}
+ })
+ page=await browser.newPage()
+ page.setDefaultTimeout(120000)
+ page.on('pageerror',e=>{errors.push(e.message);report('JS error',e.message.slice(0,280))})
+ page.on('console',m=>{if(m.type()==='error')report('console',m.text().slice(0,230))})
+ page.on('requestfailed',r=>{if(!r.failure()?.errorText?.includes('ABORTED'))report('request',new URL(r.url()).pathname.slice(0,90),r.failure()?.errorText)})
+ page.on('response',r=>{if(r.status()>=400)report('status',r.status(),new URL(r.url()).pathname.slice(0,96))})
+ const capture=async name=>{await page.screenshot({path:path.join(out,name+'.png'),fullPage:true})}
+ await page.goto(url,{waitUntil:'load'})
+ await page.evaluate(()=>document.fonts.ready)
+ await page.waitForFunction(()=>navigator.serviceWorker?.controller,{timeout:70000})
+ assert.equal((await page.evaluate(()=>fetch('./version.json',{cache:'reload'}).then(r=>r.json()))).shell,expected.shell)
+ assert.equal(await page.evaluate(()=>[...document.images].every(i=>i.complete&&i.naturalWidth)),true)
+ await capture('garage')
+ await click(page,'#keysBtn')
+ assert(await page.$('dialog#controls[open]'))
+ await page.keyboard.press('Escape')
+ await click(page,'#nextView')
+ assert(await page.$('img.rear.shown'))
+ await click(page,'#prev')
+ await page.setViewport({width:390,height:844,deviceScaleFactor:1})
+ await wait(380)
+ await capture('mobile')
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&[...document.querySelectorAll('[data-mode]')].every(b=>b.getBoundingClientRect().right<=innerWidth)))
+ report('garage, controls, responsive layout and worker',expected.shell)
+ if(!process.env.GAME_UI_ONLY){
+   await page.setViewport({width:960,height:600,deviceScaleFactor:1})
+   const target=process.env.GAME_MODE||'drive'
+   const launch='[data-mode="'+target+'"]'
+   await click(page,launch)
+   await page.waitForFunction(()=>document.querySelector('progress')?.value>0||document.querySelector('#continue')?.hidden===false)
+   await click(page,'#stop')
+   const partial=await page.evaluate(()=>document.querySelector('progress').value)
+   assert(partial>0&&partial<200e6,JSON.stringify(await data(page)))
+   report('paused at',partial)
+   await capture('paused')
+   await page.reload({waitUntil:'load'})
+   await page.waitForFunction(()=>document.querySelector('#size').textContent.includes('Resume'))
+   const prior=await page.evaluate(async()=>{const n=(await caches.keys()).find(k=>k.endsWith(':game:1'));const c=await caches.open(n);return (await c.keys()).length})
+   assert(prior>=1)
+   const sent=requests
+   await click(page,launch)
+   await page.waitForFunction(()=>document.querySelector('#install[open] progress')?.value>0)
+   await capture('progress')
+   await page.waitForFunction(()=>location.pathname.endsWith('play.html')||document.querySelector('#continue')?.hidden===false,{timeout:340000})
+   assert(page.url().includes('play.html'),JSON.stringify(await data(page)))
+   report('entered',target)
+   await page.waitForFunction(()=>window.studio?.revision>0,{timeout:210000})
+   const readout=await page.evaluate(()=>({rev:studio.revision,room:studio.api.sim.mode,course:studio.api.sim.vehicle.venue,view:studio.api.active,canvas:!!document.querySelector('#stage canvas')}))
+   assert.equal(readout.rev,expected.id)
+   assert(readout.canvas)
+   assert.equal(readout.room,target==='suspension'?'bench':target==='inspect'?'look':'drive')
+   if(target==='crash')assert.equal(readout.course,'crash')
+   if(!remote)assert(requests-sent<=rel.files.flatMap(f=>f.parts).length+rel.tail.length-prior,'re-fetched saved blocks')
+   await capture('playing')
+   report('launched',JSON.stringify(readout))
+   if(target==='drive'){
+     await page.keyboard.down('w')
+     await page.waitForFunction(()=>window.studio.api.sim.vehicle.forward>0.5,{timeout:85000})
+     await page.keyboard.up('w')
+     report('drive m/s',await page.evaluate(()=>studio.api.sim.vehicle.forward))
+   }
+   const before=requests
+   blocked=true
+   await page.setOfflineMode(true)
+   await page.goto(url,{waitUntil:'load'})
+   await page.waitForFunction(()=>document.querySelector('#size')?.textContent.includes('Ready to play'))
+   if(!process.env.GAME_QUICK){
+     await click(page,'[data-mode="engine"]')
+     await page.waitForFunction(()=>window.studio?.revision>0,{timeout:210000})
+     assert.equal(await page.evaluate(()=>window.studio.api.active),40)
+     report('offline engine',await page.evaluate(()=>studio.revision))
+     await capture('engine')
+     await click(page,'#garage')
+     await page.waitForFunction(()=>document.querySelector('#size')?.textContent.includes('Ready to play'))
+   }
+   assert.equal(requests,before,'network used during offline test')
+   report('offline recovery, zero additional blocks')
+ }
+ assert.deepEqual(errors,[])
+ report('PASS',requests,'fixture block requests')
+}catch(e){
+ if(page)try{report(await data(page));await page.screenshot({path:path.join(out,'failure.png')})}catch{}
+ throw e
+}finally{
+ if(browser)await browser.close().catch(()=>{})
+ if(server.listening){server.closeAllConnections();server.close()}
+}

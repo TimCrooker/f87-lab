@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114"><title>Open F87 Lab</title>
+<style>body{font:18px system-ui;color:white;background:#101114;padding:10vw}a{color:#ffd27a}</style>
+</head>
+<body>
+<h1>F87 Lab</h1>
+<a href="./">Open the garage</a>
+<script>
+const mode=location.hash.slice(1)
+location.replace('./?mode='+encodeURIComponent(mode)+'&restore=1')
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e11">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Take a 2020 BMW M2 Competition onto a closed circuit, explore its S55 engine and M DCT, and replay instrumented crash tests in your browser.">
+<meta property="og:title" content="F87 Lab · M2 Competition">
+<meta property="og:description" content="Drive Ridgefield. Step inside the engine. Put the car to the test in the crash lab. Play for free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://timcrooker.github.io/f87-lab/media/cover.jpg">
+<meta property="og:url" content="https://timcrooker.github.io/f87-lab/">
+<meta name="twitter:card" content="summary_large_image">
+<title>F87 Lab · M2 Competition</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="apple-touch-icon" href="media/icon-192.png">
+<link rel="manifest" href="game.webmanifest">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="media/front.webp">
+<link rel="stylesheet" href="garage.css">
+<script type="module" src="garage.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.7 10.6 7.6-4.2m-7.6 7 7.6 4.2"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M8.5 9h.2m3.2 0h.2m3.25 0h.2M19 9h.2M5 12.3h.2m3.3 0h.2m3.2 0h.2m3.25 0h.2m3.3 0h.2M8 15.6h8"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="orbit" viewBox="0 0 24 24"><path d="m12 2 7 4v8l-7 4-7-4V6Zm0 8 7-4m-7 4L5 6m7 4v8"/><path d="M2 12c-3 5 4 9 10 9s13-4 10-9"/></symbol>
+ <symbol id="enter" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<main>
+ <header>
+   <a class="wordmark" href="./" aria-label="F87 Lab home"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36 14 0H48L44.5 9H21L19 14H37L33.5 23H15.5L10.5 36Z" fill="currentColor"/><path fill="#fff" d="M19 36 22 28H39L36 36Z"/></svg>F87<span>LAB</span></a>
+   <nav aria-label="Game options">
+    <button id="keysBtn" title="Controls" aria-label="Controls"><svg><use href="#keys"/></svg><span>Controls</span></button>
+    <button id="zip" title="Download the offline ZIP" aria-label="Offline ZIP"><svg><use href="#download"/></svg><span>Offline ZIP</span></button>
+    <button id="copy" title="Share the game" aria-label="Share the game"><svg><use href="#share"/></svg><span>Share</span></button>
+    <span class="release" id="revision">R087</span>
+   </nav>
+ </header>
+ <section class="garage" aria-label="Garage">
+   <div class="photos" aria-live="polite">
+     <img class="front shown" src="media/front.webp" alt="Front three-quarter view of a satin silver M2 on gold 763M wheels" fetchpriority="high" width="1920" height="864">
+     <img class="rear" src="media/rear.webp" alt="Rear view with carbon lip spoiler and quad exhaust" fetchpriority="low" width="1600" height="720">
+     <img class="cabin" src="media/cabin.webp" alt="Driver's seat and instrument panel" fetchpriority="low" width="1600" height="720">
+   </div>
+   <div class="vehicle">
+     <div class="kicker"><i></i>BMW <em>/</em> 2020 <em>/</em> F87</div>
+     <h1>M2 <span>Competition</span></h1>
+     <ul class="specs" aria-label="Powertrain"><li>S55 <small>3.0 L</small></li><li>7-speed M DCT</li><li>RWD</li></ul>
+     <div class="actions">
+       <button data-mode="drive" class="primary"><svg viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z" fill="currentColor" stroke="none"/></svg>Drive now</button>
+       <button data-mode="inspect" class="secondary"><svg><use href="#orbit"/></svg>Inspect car</button>
+     </div>
+     <p id="size" role="status">First play · 199 MB</p>
+   </div>
+   <div class="angle">
+    <span id="photoLabel">Hockenheim Silver</span><span class="divider"></span>
+    <button id="prev" aria-label="Previous view"><svg><use href="#next"/></svg></button>
+    <div class="dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+    <button id="nextView" aria-label="Next view"><svg><use href="#next"/></svg></button>
+   </div>
+ </section>
+ <section class="labs" aria-labelledby="labTitle">
+  <div class="sectionLine"><h2 id="labTitle">Test labs</h2><i></i><span>04</span></div>
+  <div class="options">
+   <button data-mode="engine"><img src="media/engine.webp" alt=""><span>S55 Engine</span><svg><use href="#enter"/></svg></button>
+   <button data-mode="gearbox"><img src="media/gear.webp" alt=""><span>M DCT</span><svg><use href="#enter"/></svg></button>
+   <button data-mode="suspension"><img src="media/chassis.webp" alt=""><span>Suspension</span><svg><use href="#enter"/></svg></button>
+   <button data-mode="crash"><img src="media/impact.webp" alt=""><span>Crash lab</span><svg><use href="#enter"/></svg></button>
+  </div>
+ </section>
+ <footer><span>Independent fan project <b>·</b> Unofficial simulation</span><div><a href="Guide.html">Driver guide</a><a href="Guide.html#credits">Credits</a></div></footer>
+</main>
+<noscript>Turn on JavaScript to play F87 Lab.</noscript>
+<dialog id="controls" aria-labelledby="controlTitle">
+ <button class="close" aria-label="Close controls"><svg><use href="#x"/></svg></button>
+ <div class="kicker"><i></i>Driver guide</div><h2 id="controlTitle">Controls</h2>
+ <dl>
+  <dt>Accelerate / brake</dt><dd><kbd>W</kbd> <kbd>S</kbd></dd>
+  <dt>Steer left / right</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd>
+  <dt>Reverse / drive</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd>
+  <dt>Change camera</dt><dd><kbd>C</kbd></dd>
+  <dt>Engine sound</dt><dd><kbd>G</kbd></dd>
+  <dt>Stability control</dt><dd><kbd>T</kbd></dd>
+  <dt>Engine cutaway</dt><dd><kbd>Y</kbd></dd>
+  <dt>Pause / reset</dt><dd><kbd>P</kbd> <kbd>R</kbd></dd>
+ </dl>
+ <p>Drag to orbit, scroll to zoom, and double-click a component to focus on it. Use the speaker button to start audio.</p>
+ <a href="Guide.html">All controls and test procedures ↗</a>
+</dialog>
+<dialog id="install" aria-labelledby="loadTitle" aria-describedby="note">
+ <button class="close" aria-label="Save progress and close"><svg><use href="#x"/></svg></button>
+ <div class="kicker"><i></i><span id="activity">Loading</span></div>
+ <h2 id="loadTitle">Drive</h2>
+ <div class="data"><span id="numbers"></span><span id="rate"></span></div>
+ <progress value="0" max="100" aria-label="Verified game files"></progress>
+ <p id="note" role="status"></p>
+ <div id="options"><button id="continue" class="primary" hidden>Resume</button><button id="stop" class="secondary">Pause</button><a id="fallback" href="#" hidden>Offline ZIP</a></div>
+</dialog>
+<div id="notice" hidden role="status"></div>
+</body>
+</html>

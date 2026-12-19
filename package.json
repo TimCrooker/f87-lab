@@ -1,0 +1,14 @@
+{
+  "name":"f87-lab",
+  "private":true,
+  "type":"module",
+  "version":"1.0.0",
+  "engines":{"node":">=22.14"},
+  "scripts":{
+    "verify":"node scripts/audit.mjs",
+    "build":"node scripts/build.mjs",
+    "test":"node --test test/*.test.mjs",
+    "smoke":"node test/browser.mjs"
+  },
+  "devDependencies":{"puppeteer-core":"24.2.1"}
+}
