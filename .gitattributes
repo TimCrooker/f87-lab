@@ -1,0 +1,10 @@
+* text=auto eol=lf
+web/blocks/*.bin binary -delta
+*.woff2 binary
+*.ttf binary
+*.jpg binary
+*.webp binary
+*.png binary
+*.webm binary
+*.mp4 binary
+*.OFL.txt -text

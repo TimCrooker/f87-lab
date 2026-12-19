@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Driver guide · F87 Lab</title>
+<style>
+*{box-sizing:border-box}html{background:#101114;color:#edeff1;font:17px/1.58 system-ui,sans-serif}body{max-width:760px;padding:32px 6% 74px;box-sizing:content-box;margin:auto}h1{font:italic 900 clamp(46px,8vw,82px)/1 Arial,sans-serif;letter-spacing:-.065em;text-transform:uppercase;margin:.7em 0 .35em}h2{font-size:24px;letter-spacing:-.04em;line-height:1.15;border-top:1px solid #373a3e;padding-top:25px;margin-top:36px}h2:target{color:#ffd27a}a{color:#ffd27a;text-underline-offset:.2em}header{display:flex;align-items:center;justify-content:space-between}header a{text-decoration:none;font-size:15px}header b{font:900 italic 21px Arial}p,dd{color:#bcc1c9}b,strong{color:#fff}dt{font-weight:600}dd{margin:0 0 16px}kbd{background:#292b32;border:1px solid #484b54;display:inline-block;color:#fff;padding:2px 7px;font:600 14px/1.3 ui-monospace,monospace;border-radius:5px}dl{display:grid;grid-template-columns:minmax(105px,28%) 1fr;gap:4px 12px}nav{display:flex;flex-wrap:wrap;gap:10px 20px;margin:28px 0;font-size:15px}footer{font-size:14px;color:#a3a7ad;margin-top:50px}li{margin:8px 0}
+</style>
+</head>
+<body>
+<header><b>F87 LAB</b><a id="back" href="./">← Garage</a></header>
+<script>if(location.protocol==='file:')document.querySelector('#back').href='M2.html'</script>
+<main>
+<h1>Driver guide</h1>
+<p>Start on a desktop or laptop with WebGL 2 and hardware acceleration. A current version of Chrome or Edge, a mouse and a keyboard are recommended. The car, its sound and the test equipment all run on your device.</p>
+<nav><a href="#controls">Controls</a><a href="#labs">Experiments</a><a href="#offline">Offline play</a><a href="#model">Model notes</a><a href="#credits">Credits</a></nav>
+<h2 id="controls">First lap</h2>
+<p>Select <strong>Drive</strong> to start at Ridgefield. Hold W to roll away and tap A or D for a small correction. Holding a steering key reaches full lock. Select the track name to change course or connect a controller in driver setup.</p>
+<dl>
+<dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Accelerate and brake. The arrow keys work too.</dd>
+<dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer left or right. Release to center.</dd>
+<dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Select reverse at rest. Return to drive or switch to sequential mode.</dd>
+<dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Shift down and up in sequential mode.</dd>
+<dt><kbd>T</kbd></dt><dd>Cycle stability control through DSC, M Dynamic Mode and off.</dd>
+<dt><kbd>C</kbd> <kbd>G</kbd></dt><dd>Change camera. Enable the engine sound. Start with low volume.</dd>
+<dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>Pause the simulation or reset the current run.</dd>
+<dt><kbd>Y</kbd> <kbd>K</kbd></dt><dd>Open the engine cutaway or the car controls.</dd>
+<dt><kbd>F</kbd> <kbd>X</kbd></dt><dd>Toggle full screen or hide the interface.</dd>
+</dl>
+<h2 id="labs">Look inside</h2>
+<p><strong>Inspect.</strong> Drag to orbit, shift-drag to pan and scroll to zoom. Double-click to focus. Open the hood, doors or trunk. Use the layers button to hide the body and follow the induction and exhaust plumbing.</p>
+<p><strong>Suspension.</strong> Choose one corner and move the pad. Watch the linkage pivots and compare wheel travel to the damper stroke. Try the alternate and bump tests.</p>
+<p><strong>S55 engine and M DCT.</strong> Accelerate in a cutaway. Compare crank speed to cam speed, watch the gear selectors and inspect a shift in replay. The speaker button starts audio after a user gesture.</p>
+<h2 id="brakes">Braking</h2>
+<p>In Drive, press <kbd>Shift</kbd> + <kbd>B</kbd>. Pick a start speed and run a stop. Compare the pressure at each wheel, ABS activity and stopping distance. Select a pad to see where work turns into heat and how it spreads during cooling.</p>
+<h2>Crash lab</h2>
+<p>Choose an impact, set the speed and run it. The contact solver uses small time steps, so a short impact can take several seconds or longer to calculate. Let the measurement finish before seeking through the graphs. Toggle the barrier to examine the body. Reset to repair the car before the next run.</p>
+<h2 id="offline">Interrupted downloads and offline play</h2>
+<p>When you start a mode, verified blocks are saved in this browser as they arrive. If your connection drops, resume in the same browser profile. After the first download, bookmark the garage for offline access. Browsers can reclaim storage. For an independent copy, choose <strong>Offline ZIP</strong>, extract the entire folder and open <strong>M2.html</strong> in Chrome. Keep the Mesh directory and Now.js together with the HTML files.</p>
+<p>Allow site storage and keep space free for the compressed game, its unpacked data and graphics. If the 3D view cannot start, check hardware acceleration, close other graphics-heavy tabs and reload. Launch the same mode again from the garage to check the saved download.</p>
+<h2 id="model">Model notes</h2>
+<p>This is an independent enthusiast simulation of a 2020 F87 M2 Competition. The build features a satin Hockenheim Silver finish, Frozen Gold 763M wheels, a carbon spoiler, mirrors and diffuser, an Eventuri-style intake and an Active Autowerke Signature-style exhaust.</p>
+<p>Engine maps, driveline inertias, tire forces, assistance, temperatures and component dimensions combine published specifications and engineering estimates. The selectable Stage 1 calibrations are approximations. The audio follows the engine simulation. The crash solver represents structural loads, material deformation and fluid release at reduced resolution. Some details share a mechanical body. Contact and failure predictions depend on those assumptions.</p>
+<p>Use the instruments to compare runs within the game. These results cannot predict injury, vehicle safety, real crash damage or the performance of a specific vehicle.</p>
+<h2 id="credits">Credits</h2>
+<p>The car adapts <a href="https://sketchfab.com/3d-models/bmw-m2-394feedd0a0742c595917c7b0f6edcad">BMW M2</a> by <a href="https://sketchfab.com/manuelcontento">Manuel Contento</a> under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>, obtained via the Allen Institute’s Objaverse. Adaptations include reshaped bodywork and rebuilt fascias, wheels, trim, cabin, lights, engine bay, induction, exhaust, chassis, materials, cameras and lighting. Please keep this attribution with shared copies and derivatives.</p>
+<p><a href="https://polyhaven.com/a/studio_small_09">Studio Small 09</a> from Poly Haven is CC0. The game uses Three.js and meshoptimizer. Their notices are embedded in M2.html. The website uses Barlow Condensed, Inter Tight and IBM Plex Mono under the SIL Open Font License.</p>
+<footer>Independent fan project. BMW, the original artist and the parts manufacturers have no affiliation with or endorsement of F87 Lab.</footer>
+</main>
+</body>
+</html>
