@@ -9,6 +9,10 @@
 <meta property="og:title" content="F87 Lab · M2 Competition">
 <meta property="og:description" content="Drive Ridgefield. Step inside the engine. Put the car to the test in the crash lab. Play for free in your browser.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="F87 Lab">
+<meta property="og:image:alt" content="A silver F87 M2 Competition with Frozen Gold wheels in the F87 Lab garage">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image" content="https://timcrooker.github.io/f87-lab/media/cover.jpg">
 <meta property="og:url" content="https://timcrooker.github.io/f87-lab/">
 <meta name="twitter:card" content="summary_large_image">
@@ -52,10 +56,10 @@
      <h1>M2 <span>Competition</span></h1>
      <ul class="specs" aria-label="Powertrain"><li>S55 <small>3.0 L</small></li><li>7-speed M DCT</li><li>RWD</li></ul>
      <div class="actions">
-       <button data-mode="drive" class="primary"><svg viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z" fill="currentColor" stroke="none"/></svg>Drive now</button>
+       <button id="primaryMode" data-mode="drive" class="primary"><svg viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z" fill="currentColor" stroke="none"/></svg>Drive now</button>
        <button data-mode="inspect" class="secondary"><svg><use href="#orbit"/></svg>Inspect car</button>
      </div>
-     <p id="size" role="status">First play · 199 MB</p>
+     <div class="installation"><p id="size" role="status">First play · 199 MB</p><button id="previous" hidden></button></div>
    </div>
    <div class="angle">
     <span id="photoLabel">Hockenheim Silver</span><span class="divider"></span>
@@ -99,6 +103,7 @@
  <div class="data"><span id="numbers"></span><span id="rate"></span></div>
  <progress value="0" max="100" aria-label="Verified game files"></progress>
  <p id="note" role="status"></p>
+ <button id="playOld" hidden>Play saved version</button>
  <div id="options"><button id="continue" class="primary" hidden>Resume</button><button id="stop" class="secondary">Pause</button><a id="fallback" href="#" hidden>Offline ZIP</a></div>
 </dialog>
 <div id="notice" hidden role="status"></div>

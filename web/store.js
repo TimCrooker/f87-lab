@@ -84,3 +84,29 @@ export async function download({release,cache,signal,keep=false,base,progress,wa
   if(cache)await cache.put(new URL(localID(release.viewer),base).href,Response.json(release))
   if(keep)return new Blob(copy,{type:'application/zip'})
 }
+
+// Only complete installs may be offered for offline play. Presence gives us
+// a fast estimate. Launch still verifies the digest of every saved block.
+export async function installed(release,cache,base){
+  const urls=new Set((await cache.keys()).map(req=>req.url))
+  const has=path=>urls.has(new URL(path,base).href)
+  const total=rel=>chunks(rel).reduce((n,[key,size])=>n+(has(blockPath(key))?size:0),0)
+  const count=total(release)
+  const ready=count===release.bytes&&has(localID(release.viewer))
+  let previous
+  if(!ready){
+    for(const url of urls){
+      const prefix=new URL('local/',base).href
+      if(!url.startsWith(prefix)||!/^([0-9a-f]{24})\.json$/.test(url.slice(prefix.length)))continue
+      try{
+        const hit=await cache.match(url)
+        if(!hit)continue
+        const candidate=validate(await hit.json())
+        if(candidate.viewer===release.viewer||new URL(localID(candidate.viewer),base).href!==url)continue
+        if(candidate.id>release.id||candidate.id<(previous?.id??0))continue
+        if(total(candidate)===candidate.bytes)previous=candidate
+      }catch{/* A discarded or incomplete manifest can't displace a working one. */}
+    }
+  }
+  return {count,ready,previous}
+}

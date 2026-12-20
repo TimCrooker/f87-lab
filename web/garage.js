@@ -1,4 +1,4 @@
-import {cacheName,chunks,download,fileSize,localID,revision,validate} from './store.js'
+import {cacheName,installed,download,fileSize,localID,revision,validate} from './store.js'
 
 const base=new URL('./',location.href)
 const $=s=>document.querySelector(s)
@@ -9,7 +9,26 @@ const size=$('#size'), activity=$('#activity'), numbers=$('#numbers'), rate=$('#
 const start=$('#continue'),stop=$('#stop'),zip=$('#fallback')
 const images=all('.photos img')
 const views=['Hockenheim Silver','Carbon rear spoiler','Driver’s seat']
-let shot=0,timer,session,mode,release,saved=0
+let shot=0,timer,session,mode,release,saved=0,previous
+const priorButton=$('#previous'), playOld=$('#playOld')
+const query=new URL(location.href).searchParams.get('mode')
+const selected=query && query!=='zip' && Object.hasOwn(labels,query)?query:'drive'
+const preferred=$('#primaryMode')
+const shared=new URL(base)
+if(selected!=='drive'){
+  const lane=$('[data-mode="'+selected+'"]')
+  lane.dataset.mode='drive'
+  if(selected==='inspect')lane.innerHTML=preferred.innerHTML
+  else{
+    lane.querySelector('span').textContent='Drive now'
+    lane.querySelector('img').src='media/ride.webp'
+  }
+  preferred.dataset.mode=selected
+  preferred.lastChild.textContent=labels[selected]
+  shared.searchParams.set('mode',selected)
+}
+priorButton.onclick=()=>launch(selected,previous)
+playOld.onclick=()=>launch(mode,previous)
 function notify(message){
   clearTimeout(timer)
   $('#notice').textContent=message
@@ -44,13 +63,13 @@ for(const dlg of all('dialog')){
 $('#copy').onclick=async()=>{
   try{
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-      await navigator.share({title:'F87 Lab · M2 Competition',url:base.href})
+      await navigator.share({title:'F87 Lab · M2 Competition',url:shared.href})
     }else{
-      await navigator.clipboard.writeText(base.href)
+      await navigator.clipboard.writeText(shared.href)
       notify('Game link copied')
     }
   }catch(e){
-    if(e.name!=='AbortError')prompt('Copy this link to share F87 Lab',base.href)
+    if(e.name!=='AbortError')prompt('Copy this link to share F87 Lab',shared.href)
   }
 }
 const cache=async()=>{
@@ -60,6 +79,12 @@ const cache=async()=>{
 function status(count){
   if(!release)return
   saved=Math.min(count,release.bytes)
+  priorButton.hidden=!previous||saved===release.bytes
+  if(!priorButton.hidden){
+    priorButton.textContent='Play saved version · '+revision(previous)
+    size.textContent='Update · '+fileSize(release.bytes-saved)
+    return
+  }
   size.textContent=saved===release.bytes?'Game installed · Ready to play':saved>0?
     'Resume · '+fileSize(release.bytes-saved)+' left':'First play · '+Math.round(release.bytes/1e6)+' MB'
 }
@@ -67,12 +92,11 @@ async function describe(){
   if(!release||session)return
   const game=await cache()
   if(!game)return
-  const available=new Set((await game.keys()).map(req=>new URL(req.url).pathname.split('/').pop()))
-  const count=chunks(release).reduce((n,[hash,bytes])=>n+(available.has(hash+'.bin')?bytes:0),0)
-  const ready=count===release.bytes&&await game.match(new URL(localID(release.viewer),base))
-  if(!session){
-    status(count)
-    if(!ready&&count===release.bytes)size.textContent='Files saved · Verify on launch'
+  const info=await installed(release,game,base).catch(()=>null)
+  if(!session&&info){
+    previous=info.previous
+    status(info.count)
+    if(!info.ready&&info.count===release.bytes)size.textContent='Files saved · Verify on launch'
   }
 }
 function installWorker(){
@@ -153,9 +177,10 @@ function halt(){
 function pause(){
   halt()
   activity.textContent='Download paused'
-  note.textContent='Your verified blocks are saved in this browser. Resume when you’re ready.'
+  note.textContent=storageFull?'Save an offline ZIP in one session when storage is full.':'Resume when you’re ready. Saved files will be checked again.'
   start.textContent='Resume';start.hidden=false
   stop.textContent='Close'
+  if(previous&&mode!=='zip'&&!lastVersion)playOld.hidden=false
   describe()
 }
 box.addEventListener('close',()=>{
@@ -163,20 +188,24 @@ box.addEventListener('close',()=>{
   describe()
 })
 stop.onclick=()=>session?pause():box.close()
-start.onclick=()=>launch(mode)
+let lastVersion
+start.onclick=()=>launch(mode,lastVersion)
 zip.onclick=e=>{
   if(!zipURL){e.preventDefault();launch('zip')}
 }
 let storageFull=false
-async function launch(target){
+async function launch(target,snapshot){
+  if(!snapshot&&previous&&navigator.onLine===false&&target!=='zip')snapshot=previous
   if(!Object.hasOwn(labels,target))return
   halt()
   releaseZip()
-  mode=target
+  mode=target;lastVersion=snapshot
   const job=session=new AbortController()
   const signal=job.signal
   const offline=target==='zip'
-  $('#loadTitle').textContent=labels[target]
+  $('#loadTitle').textContent=labels[target]+(snapshot?' · '+revision(snapshot):'')
+  playOld.hidden=!previous||!!snapshot||offline
+  if(!playOld.hidden)playOld.textContent='Play saved version · '+revision(previous)
   progress.value=0;progress.max=100
   numbers.textContent='Checking files';rate.textContent=''
   activity.textContent='Preparing'
@@ -186,7 +215,7 @@ async function launch(target){
   stop.textContent='Pause'
   if(!box.open)box.showModal()
   try{
-    const data=await loadRelease()
+    const data=snapshot||await loadRelease()
     const game=storageFull&&offline?null:await cache()
     signal.throwIfAborted()
     if(!crypto.subtle)throw Error('Open the secure HTTPS site to verify downloads.')
@@ -195,20 +224,21 @@ async function launch(target){
       if(!(hasGl??=graphics()))throw Error('WebGL 2 is unavailable. Enable hardware acceleration on a desktop browser and reload.')
     }
     const started=performance.now()
-    const full=saved===data.bytes
+    const full=!!snapshot||saved===data.bytes
     activity.textContent=full?'Checking installation':'Downloading game'
     note.textContent=game?'You can pause or close this window. Each verified block is saved for your next visit.':'Keep this tab open. Browser storage is unavailable, so this ZIP will download in memory.'
     mark(0,0,started)
     const blob=await download({
       release:data,cache:game,signal,keep:offline,base,
       progress:(done,net)=>{
+        if(signal.aborted)return
         mark(done,net,started)
         if(net)activity.textContent='Downloading game'
       },
-      waiting:()=>{activity.textContent='Reconnecting'}
+      waiting:()=>{if(!signal.aborted)activity.textContent='Reconnecting'}
     })
     signal.throwIfAborted()
-    if(game)status(data.bytes)
+    if(game&&!snapshot){previous=undefined;playOld.hidden=true;status(data.bytes)}
     if(offline){
       zipURL=URL.createObjectURL(blob)
       zip.href=zipURL;zip.download=data.zip;zip.textContent='Save ZIP again';zip.hidden=false
@@ -246,9 +276,4 @@ addEventListener('pageshow',e=>{
   if(e.persisted){box.close();halt();describe()}
 })
 addEventListener('pagehide',()=>{halt();releaseZip()})
-const selected=new URL(location.href).searchParams.get('mode')
-if(selected && Object.hasOwn(labels,selected)){
-  size.textContent='Select '+labels[selected]+' to open this mode'
-  document.querySelector('[data-mode="'+selected+'"]')?.focus()
-}
 loadRelease().then(describe).catch(()=>{size.textContent='Connect to load the game'})

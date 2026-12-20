@@ -18,11 +18,22 @@ for(let tries=0;;tries++){
    const version=await(await get('version.json')).json()
    assert.equal(version.viewer,game.viewer)
    assert.equal(version.archive,game.sha256)
-   assert((await(await get('')).text()).includes('F87 Lab'))
+   const home=await(await get('')).text()
+   assert(home.includes('F87 Lab'))
+   assert(home.includes('id="revision">R'+String(game.id).padStart(3,'0')),'incorrect garage release')
+   const metadata=await(await get('release.json')).json()
+   assert.deepEqual(metadata,game)
+   assert.equal(version.id,game.id)
+   assert.equal(version.bytes,game.bytes)
    assert((await(await get('worker.js')).text()).includes(version.shell))
    const blocks=game.files.flatMap(f=>f.parts).concat(game.tail)
-   for(const index of [0,Math.floor(blocks.length/2),blocks.length-1]){
-     const [key,count]=blocks[index]
+   const samples=[blocks[0],blocks[Math.floor(blocks.length/2)],blocks.at(-1)]
+   for(const name of ['M2.html','Now.js','Guide.html']){
+     const f=game.files.find(f=>f.name===name)
+     samples.push(f.parts[0])
+     if(f.parts.length>1)samples.push(f.parts.at(-1))
+   }
+   for(const [key,count] of samples){
      const data=await (await get('blocks/'+key+'.bin')).arrayBuffer()
      assert.equal(data.byteLength,count)
      assert.equal(createHash('sha256').update(new Uint8Array(data)).digest('hex'),key)

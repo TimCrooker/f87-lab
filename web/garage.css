@@ -54,7 +54,11 @@ h1 span{display:block;font-size:.34em;letter-spacing:-.026em;margin:.1em 0 0 .05
 .secondary{border:1px solid #ffffff48;background:#16191d91;color:white}
 .secondary:hover{border-color:#ffffff96;background:#ffffff1c}
 .secondary svg{width:20px;height:20px}
-#size{margin-top:13px;color:#b4bac3;letter-spacing:.045em;font-size:11px}
+.installation{display:flex;align-items:center;gap:5px 15px;margin-top:13px;flex-wrap:wrap}
+#previous,#playOld{font-size:13px;font-weight:630;color:var(--gold);padding:5px 0;border-bottom:1px solid #ffd17266}
+#previous:hover,#playOld:hover{color:#ffeaad;border-color:#fff}
+#playOld{margin-bottom:22px}
+#size{margin-top:0;color:#b4bac3;letter-spacing:.045em;font-size:11px}
 .angle{position:absolute;bottom:6.4%;right:var(--pad);color:#c3c9d2;letter-spacing:.055em;gap:5px;font-size:11px}
 .divider{height:13px;width:1px;background:var(--edge);margin:0 8px 0 14px}
 .angle button{height:42px;width:36px;color:white}
@@ -108,7 +112,9 @@ progress::-moz-progress-bar{background:var(--gold)}
  .photos .cabin{width:105%;right:-3%}
  .angle{position:relative;bottom:auto;right:auto;order:3;justify-content:center;width:100%;margin:-4px 0 13px;font-size:10px}
  .actions{order:4;width:100%;margin:0;gap:10px}.actions button{flex:1;min-height:50px}
- #size{order:5;align-self:center;font-size:10px}
+ .installation{order:5;justify-content:center;align-self:center;margin-top:12px}
+ #size{font-size:10px}
+ #previous{font-size:12px}
  .specs{font-size:14px;margin-top:12px}.specs li+li{margin-left:12px;padding-left:12px}
  .options{grid-template-columns:1fr 1fr;gap:12px}.options button{height:clamp(120px,24vw,182px);font-size:clamp(22px,4vw,32px)}
  header{height:66px}.wordmark{font-size:27px}.wordmark svg{width:25px}

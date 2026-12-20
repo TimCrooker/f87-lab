@@ -29,6 +29,7 @@ const out=process.env.GAME_REPORTS||'reports'
 const click=(p,selector)=>p.evaluate(s=>document.querySelector(s).click(),selector)
 const data=page=>page.evaluate(()=>({size:document.querySelector('#size')?.innerText, message:document.querySelector('#note')?.innerText,loading:document.querySelector('#loadcopy')?.innerText,error:document.querySelector('#error')?.innerText,progress:document.querySelector('#numbers')?.innerText,worker:navigator.serviceWorker?.controller?.scriptURL,revision:window.studio?.revision,title:document.title}))
 let page,errors=[]
+const gameTimeout=Number(process.env.GAME_TIMEOUT||210000)
 const start=Date.now()
 function report(...s){console.log(((Date.now()-start)/1000).toFixed(1)+'s',...s)}
 try{
@@ -39,17 +40,38 @@ try{
  const extras=process.env.GAME_FLAGS?require(process.env.GAME_FLAGS):[]
  browser=await chrome.launch({
    executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',
-   headless:extras.length?'shell':true,protocolTimeout:240000,
+   headless:extras.length?'shell':true,protocolTimeout:Math.max(240000,gameTimeout+30000),
    args:[...extras,'--mute-audio','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-angle=swiftshader'],
    defaultViewport:{width:1440,height:900,deviceScaleFactor:1}
  })
  page=await browser.newPage()
  page.setDefaultTimeout(120000)
+ if(process.env.GAME_DEBUG){
+   page.on('console',m=>{if(m.text().startsWith('[game]'))report(m.text())})
+   await page.evaluateOnNewDocument(()=>{
+     if(!location.pathname.endsWith('/play.html'))return
+     const trace=(...parts)=>console.log('[game]',...parts)
+     addEventListener('DOMContentLoaded',()=>{
+       const el=document.getElementById('loading')
+       if(!el)return
+       let last=0
+       const state=()=>trace(el.hidden?'ready':'loading',document.getElementById('loadcopy')?.textContent,window.studio?.revision,document.querySelector('main')?.dataset.room)
+       const observed=new MutationObserver(()=>{
+         if(performance.now()-last>3000||el.hidden){
+           state();last=performance.now()
+           if(el.hidden)observed.disconnect()
+         }
+       })
+       observed.observe(el,{attributes:true,childList:true,subtree:true})
+       state()
+     })
+   })
+ }
  page.on('pageerror',e=>{errors.push(e.message);report('JS error',e.message.slice(0,280))})
  page.on('console',m=>{if(m.type()==='error')report('console',m.text().slice(0,230))})
  page.on('requestfailed',r=>{if(!r.failure()?.errorText?.includes('ABORTED'))report('request',new URL(r.url()).pathname.slice(0,90),r.failure()?.errorText)})
  page.on('response',r=>{if(r.status()>=400)report('status',r.status(),new URL(r.url()).pathname.slice(0,96))})
- const capture=async name=>{await page.screenshot({path:path.join(out,name+'.png'),fullPage:true})}
+ const capture=async name=>{if(['playing','engine'].includes(name)&&!process.env.GAME_CAPTURE)return;await page.screenshot({path:path.join(out,name+'.png'),fullPage:!['playing','engine'].includes(name)})}
  await page.goto(url,{waitUntil:'load'})
  await page.evaluate(()=>document.fonts.ready)
  await page.waitForFunction(()=>navigator.serviceWorker?.controller,{timeout:70000})
@@ -68,7 +90,7 @@ try{
  assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&[...document.querySelectorAll('[data-mode]')].every(b=>b.getBoundingClientRect().right<=innerWidth)))
  report('garage, controls, responsive layout and worker',expected.shell)
  if(!process.env.GAME_UI_ONLY){
-   await page.setViewport({width:960,height:600,deviceScaleFactor:1})
+   await page.setViewport({width:900,height:570,deviceScaleFactor:.8})
    const target=process.env.GAME_MODE||'drive'
    const launch='[data-mode="'+target+'"]'
    await click(page,launch)
@@ -89,18 +111,22 @@ try{
    await page.waitForFunction(()=>location.pathname.endsWith('play.html')||document.querySelector('#continue')?.hidden===false,{timeout:340000})
    assert(page.url().includes('play.html'),JSON.stringify(await data(page)))
    report('entered',target)
-   await page.waitForFunction(()=>window.studio?.revision>0,{timeout:210000})
-   const readout=await page.evaluate(()=>({rev:studio.revision,room:studio.api.sim.mode,course:studio.api.sim.vehicle.venue,view:studio.api.active,canvas:!!document.querySelector('#stage canvas')}))
+   page.on('domcontentloaded',()=>report('app document ready'))
+   await page.waitForFunction(()=>typeof window.studio==='object',{timeout:160000,polling:300})
+   report('viewer script ready')
+   await page.waitForFunction(()=>window.studio?.revision>0&&document.querySelector('#loading')?.hidden,{timeout:gameTimeout,polling:300})
+   report('game ready',await data(page))
+   const readout=await page.evaluate(()=>({rev:studio.revision,room:studio.api.sim.mode,course:String(studio.api.sim.vehicle.venue),view:studio.api.active,graphics:document.querySelector('#stage')?.dataset.graphics||'standard',canvas:!!document.querySelector('#stage canvas')}))
    assert.equal(readout.rev,expected.id)
    assert(readout.canvas)
    assert.equal(readout.room,target==='suspension'?'bench':target==='inspect'?'look':'drive')
    if(target==='crash')assert.equal(readout.course,'crash')
    if(!remote)assert(requests-sent<=rel.files.flatMap(f=>f.parts).length+rel.tail.length-prior,'re-fetched saved blocks')
-   await capture('playing')
    report('launched',JSON.stringify(readout))
+   await capture('playing')
    if(target==='drive'){
      await page.keyboard.down('w')
-     await page.waitForFunction(()=>window.studio.api.sim.vehicle.forward>0.5,{timeout:85000})
+     await page.waitForFunction(()=>window.studio.api.sim.vehicle.forward>0.5,{timeout:Math.max(85000,gameTimeout/2),polling:320})
      await page.keyboard.up('w')
      report('drive m/s',await page.evaluate(()=>studio.api.sim.vehicle.forward))
    }
@@ -108,10 +134,11 @@ try{
    blocked=true
    await page.setOfflineMode(true)
    await page.goto(url,{waitUntil:'load'})
+   report('offline garage loaded')
    await page.waitForFunction(()=>document.querySelector('#size')?.textContent.includes('Ready to play'))
    if(!process.env.GAME_QUICK){
      await click(page,'[data-mode="engine"]')
-     await page.waitForFunction(()=>window.studio?.revision>0,{timeout:210000})
+     await page.waitForFunction(()=>window.studio?.revision>0&&document.querySelector('#loading')?.hidden,{timeout:gameTimeout,polling:300})
      assert.equal(await page.evaluate(()=>window.studio.api.active),40)
      report('offline engine',await page.evaluate(()=>studio.revision))
      await capture('engine')
@@ -124,7 +151,8 @@ try{
  assert.deepEqual(errors,[])
  report('PASS',requests,'fixture block requests')
 }catch(e){
- if(page)try{report(await data(page));await page.screenshot({path:path.join(out,'failure.png')})}catch{}
+ console.error('Browser check failed',e.stack?.slice(0,680))
+ if(page)try{report(await data(page));if(process.env.GAME_CAPTURE)await page.screenshot({path:path.join(out,'failure.png')})}catch{}
  throw e
 }finally{
  if(browser)await browser.close().catch(()=>{})
