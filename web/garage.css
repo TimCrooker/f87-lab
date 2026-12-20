@@ -71,7 +71,7 @@ h1 span{display:block;font-size:.34em;letter-spacing:-.026em;margin:.1em 0 0 .05
 .sectionLine{gap:18px;margin-bottom:16px;color:#939da7}
 .sectionLine i{height:1px;background:var(--edge);flex:1}
 .sectionLine h2{font:600 13px UI,system-ui;letter-spacing:.16em;color:var(--ink)}
-.options{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.38vw,26px)}
+.options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.38vw,26px)}
 .options button{position:relative;isolation:isolate;height:clamp(142px,min(13vw,21svh),270px);align-items:flex-end;justify-content:space-between;padding:clamp(14px,1.35vw,26px);overflow:hidden;text-transform:uppercase;text-align:left;font:clamp(24px,2.15vw,42px)/1 var(--head);letter-spacing:-.012em;border-radius:7px;background:#1a1d23;box-shadow:inset 0 0 0 1px #ffffff29}
 .options img,.options button:after{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
 .options img{object-position:center;transform:scale(1.03) translateY(-5%);transition:transform .44s cubic-bezier(.25,.8,.3,1),filter .27s}
@@ -101,7 +101,9 @@ progress::-moz-progress-bar{background:var(--gold)}
 #notice{position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);background:#20242c;border:1px solid #ffffff3b;box-shadow:0 10px 36px #0007;border-radius:9px;padding:15px 20px;font-size:15px;width:max-content;max-width:90vw}
 @media(min-width:1750px){.garage{max-height:860px}.photos{inset:-110px 0 -55px}}
 @media(max-width:1050px){:root{--pad:4vw}.garage{min-height:410px}h1{font-size:124px}.primary,.secondary{font-size:15px;min-height:48px;padding:0 18px}.specs li+li{margin-left:9px;padding-left:9px}.options button{height:145px;font-size:23px}.options svg{width:16px;height:16px}.angle{bottom:4%}.photos img{width:123%;right:-10%}}
+@media(min-width:801px) and (max-width:1100px){.options button{padding:10px;gap:4px;font-size:clamp(19px,2.14vw,25px)}.options svg{width:15px;height:15px;flex:none}}
 @media(max-width:800px){
+ .options button:last-child{grid-column:1/-1}.options button:last-child img{object-position:center 45%}
  :root{--pad:5vw}
  .garage{align-items:flex-start;flex-direction:column;padding:0 var(--pad) 24px;flex-grow:0;min-height:0}
  .vehicle{display:contents}.kicker{margin-top:28px;font-size:11px;gap:10px}
@@ -123,4 +125,10 @@ progress::-moz-progress-bar{background:var(--gold)}
 }
 @media(max-width:470px){.options button{padding:12px;height:116px;font-size:22px}.options svg{width:14px;height:14px}.actions button{padding:0 7px;gap:7px}.wordmark{font-size:25px}.release{display:none}.kicker{margin-top:22px}.sectionLine{margin-bottom:12px}.options{gap:10px}.specs{font-size:13px}.angle button{height:39px}.garage{padding-bottom:21px}.data{font-size:11px}.photos{height:53vw}h1{font-size:15vw}}
 @media(max-width:365px){.options button{font-size:19px;padding:10px}.options svg{width:12px}.actions button{font-size:14px}.primary svg,.secondary svg{width:15px}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:clamp(306px,24vw,386px);max-width:100%}
+.actions button{padding:0 12px;font-size:clamp(14px,1.1vw,17px);gap:8px}
+.actions [data-mode=drift] svg{color:var(--gold)}
+.actions .primary svg{color:inherit}
+@media(max-width:760px){.actions{gap:8px;width:100%}.actions button{padding:0 6px;min-height:46px;gap:6px;white-space:normal}}
+@media(max-width:365px){.actions button{font-size:13px}.actions button svg{width:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}

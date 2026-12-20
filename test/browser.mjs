@@ -121,6 +121,24 @@ try{
    assert(readout.canvas)
    assert.equal(readout.room,target==='suspension'?'bench':target==='inspect'?'look':'drive')
    if(target==='crash')assert.equal(readout.course,'crash')
+   if(target==='differential')assert.equal(readout.view,69)
+   if(target==='hotlap'||target==='drift'){
+     assert.equal(readout.course,'circuit')
+     const drift=target==='drift'
+     const lap=await page.evaluate(()=>{
+       const s=studio.api.sim,v=s.vehicle
+       return {run:!!s.hot,drift:v.session?.hot?.drift,setting:v.dsc,tune:v.tune,started:v.t}
+     })
+     assert(lap.run&&lap.drift===drift)
+     if(drift){assert.equal(lap.setting,2);assert.equal(lap.tune,2)}
+     await page.waitForFunction(t=>{
+       const s=studio.api.sim,v=s.vehicle
+       return !!s.hot&&v.t>t+.04&&v.forward>.2&&v.pedalIn>0
+     },{polling:250,timeout:gameTimeout},lap.started)
+     report('lap under power',JSON.stringify(lap))
+     await click(page,drift?'#driftLap':'#hotLap')
+     assert(await page.evaluate(()=>!studio.api.sim.hot&&studio.api.sim.vehicle.session.invalid))
+   }
    if(!remote)assert(requests-sent<=rel.files.flatMap(f=>f.parts).length+rel.tail.length-prior,'re-fetched saved blocks')
    report('launched',JSON.stringify(readout))
    await capture('playing')

@@ -13,7 +13,7 @@ This is a distribution repository. It contains the game launcher, release pipeli
 
 ## Links for players
 
-[Garage](https://timcrooker.github.io/f87-lab/) • [Inspection](https://timcrooker.github.io/f87-lab/?mode=inspect) • [S55](https://timcrooker.github.io/f87-lab/?mode=engine) • [M DCT](https://timcrooker.github.io/f87-lab/?mode=gearbox) • [Suspension](https://timcrooker.github.io/f87-lab/?mode=suspension) • [Crash lab](https://timcrooker.github.io/f87-lab/?mode=crash)
+[Garage](https://timcrooker.github.io/f87-lab/) • [Hot lap](https://timcrooker.github.io/f87-lab/?mode=hotlap) • [Drift lap](https://timcrooker.github.io/f87-lab/?mode=drift) • [Inspection](https://timcrooker.github.io/f87-lab/?mode=inspect) • [S55](https://timcrooker.github.io/f87-lab/?mode=engine) • [M DCT](https://timcrooker.github.io/f87-lab/?mode=gearbox) • [Active differential](https://timcrooker.github.io/f87-lab/?mode=differential) • [Suspension](https://timcrooker.github.io/f87-lab/?mode=suspension) • [Crash lab](https://timcrooker.github.io/f87-lab/?mode=crash)
 
 A mode link highlights that mode for the first launch. Players choose when to start the download. Each verified block stays in browser storage. If an update is interrupted, **Play saved version** opens the previous complete installation. **Offline ZIP** produces a standalone copy. Open the extracted M2.html in Chrome.
 

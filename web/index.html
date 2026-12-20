@@ -57,6 +57,8 @@
      <ul class="specs" aria-label="Powertrain"><li>S55 <small>3.0 L</small></li><li>7-speed M DCT</li><li>RWD</li></ul>
      <div class="actions">
        <button id="primaryMode" data-mode="drive" class="primary"><svg viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z" fill="currentColor" stroke="none"/></svg>Drive now</button>
+       <button data-mode="hotlap" class="secondary" title="Watch a timed circuit lap driven by the simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0m0-5c5-4 9 4 15 0M10 3.7v10M15 5.2v10"/></svg>Hot lap</button>
+       <button data-mode="drift" class="secondary" title="Watch a DSC off drift lap"><svg viewBox="0 0 22 22" aria-hidden="true"><g transform="rotate(27 13 7)"><rect x="9.3" y="1.4" width="7.4" height="11.5" rx="2"/><path d="M10 6h6M10 10h6"/></g><path d="M7.5 13C1 16 11 17 4 20m9-5c-3 1 4 3-2 5"/></svg>Drift lap</button>
        <button data-mode="inspect" class="secondary"><svg><use href="#orbit"/></svg>Inspect car</button>
      </div>
      <div class="installation"><p id="size" role="status">First play · 199 MB</p><button id="previous" hidden></button></div>
@@ -69,10 +71,11 @@
    </div>
  </section>
  <section class="labs" aria-labelledby="labTitle">
-  <div class="sectionLine"><h2 id="labTitle">Test labs</h2><i></i><span>04</span></div>
+  <div class="sectionLine"><h2 id="labTitle">Test labs</h2><i></i><span>05</span></div>
   <div class="options">
    <button data-mode="engine"><img src="media/engine.webp" alt=""><span>S55 Engine</span><svg><use href="#enter"/></svg></button>
    <button data-mode="gearbox"><img src="media/gear.webp" alt=""><span>M DCT</span><svg><use href="#enter"/></svg></button>
+   <button data-mode="differential"><img src="media/axle.webp" alt=""><span>Active diff</span><svg><use href="#enter"/></svg></button>
    <button data-mode="suspension"><img src="media/chassis.webp" alt=""><span>Suspension</span><svg><use href="#enter"/></svg></button>
    <button data-mode="crash"><img src="media/impact.webp" alt=""><span>Crash lab</span><svg><use href="#enter"/></svg></button>
   </div>
@@ -89,8 +92,11 @@
   <dt>Reverse / drive</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd>
   <dt>Change camera</dt><dd><kbd>C</kbd></dd>
   <dt>Engine sound</dt><dd><kbd>G</kbd></dd>
+  <dt>Hot lap demo</dt><dd><kbd>Shift</kbd> + <kbd>H</kbd></dd>
+  <dt>Drift lap demo</dt><dd><kbd>Shift</kbd> + <kbd>J</kbd></dd>
   <dt>Stability control</dt><dd><kbd>T</kbd></dd>
   <dt>Engine cutaway</dt><dd><kbd>Y</kbd></dd>
+  <dt>Active differential</dt><dd><kbd>Shift</kbd> + <kbd>Y</kbd></dd>
   <dt>Pause / reset</dt><dd><kbd>P</kbd> <kbd>R</kbd></dd>
  </dl>
  <p>Drag to orbit, scroll to zoom, and double-click a component to focus on it. Use the speaker button to start audio.</p>

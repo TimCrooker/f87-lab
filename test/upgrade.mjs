@@ -119,8 +119,16 @@ try{
  await page.setOfflineMode(false)
  releaseAll()
  blocked=false
- await click(page,'#stop')
- await click(page,'#zip')
+ // Reopen before the previous HTMLDialogElement.close() event is
+ // delivered. A stale event must not abort the next install session.
+ await page.evaluate(()=>{
+   const panel=document.querySelector('#install')
+   if(!panel.open)throw Error('Paused install dismissed early')
+   document.querySelector('#stop').click()
+   if(panel.open)throw Error('Paused install stayed open')
+   document.querySelector('#zip').click()
+   if(!panel.open)throw Error('ZIP request ignored')
+ })
  await inspectZip(game)
  assert.equal(delivered,need,'payload does not equal release delta')
  await page.reload({waitUntil:'load'})

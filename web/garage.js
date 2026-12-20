@@ -3,7 +3,7 @@ import {cacheName,installed,download,fileSize,localID,revision,validate} from '.
 const base=new URL('./',location.href)
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
-const labels={drive:'Drive Ridgefield',inspect:'Inspect car',engine:'S55 engine',gearbox:'M DCT',suspension:'Suspension',crash:'Crash lab',zip:'Offline ZIP'}
+const labels={drive:'Drive Ridgefield',hotlap:'Hot lap',drift:'Drift lap',inspect:'Inspect car',engine:'S55 engine',gearbox:'M DCT',differential:'Active diff',suspension:'Suspension',crash:'Crash lab',zip:'Offline ZIP'}
 const box=$('#install')
 const size=$('#size'), activity=$('#activity'), numbers=$('#numbers'), rate=$('#rate'), note=$('#note'), progress=$('progress')
 const start=$('#continue'),stop=$('#stop'),zip=$('#fallback')
@@ -18,7 +18,12 @@ const shared=new URL(base)
 if(selected!=='drive'){
   const lane=$('[data-mode="'+selected+'"]')
   lane.dataset.mode='drive'
-  if(selected==='inspect')lane.innerHTML=preferred.innerHTML
+  if(selected==='inspect'||selected==='hotlap'||selected==='drift'){
+    const label=lane.title
+    lane.innerHTML=preferred.innerHTML
+    lane.title='Drive Ridgefield'
+    preferred.title=label
+  }
   else{
     lane.querySelector('span').textContent='Drive now'
     lane.querySelector('img').src='media/ride.webp'
@@ -184,6 +189,9 @@ function pause(){
   describe()
 }
 box.addEventListener('close',()=>{
+  // The close event is queued. A new launch can already own this
+  // dialog by the time the previous session's event reaches us.
+  if(box.open)return
   halt()
   describe()
 })
@@ -256,7 +264,8 @@ async function launch(target,snapshot){
       if(!await worker)throw Error('The offline player could not start. Allow site data and reload, or save an offline ZIP.')
     }
     signal.throwIfAborted()
-    location.assign('./play.html?v='+data.viewer+'#'+mode)
+    const view=(mode==='differential'||mode==='hotlap'||mode==='drift')&&data.id<89?'drive':mode
+    location.assign('./play.html?v='+data.viewer+'#'+view)
   }catch(e){
     if(signal.aborted)return
     job.abort();session=null
