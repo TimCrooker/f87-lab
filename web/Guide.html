@@ -12,7 +12,6 @@
 </head>
 <body>
 <header><b>F87 LAB</b><a id="back" href="./">← Garage</a></header>
-<script>if(location.protocol==='file:')document.querySelector('#back').href='M2.html'</script>
 <main>
 <h1>Driver guide</h1>
 <p>Start on a desktop or laptop with WebGL 2 and hardware acceleration. A current version of Chrome or Edge, a mouse and a keyboard are recommended. The car, its sound and the test equipment all run on your device.</p>
@@ -30,6 +29,7 @@
 <dt><kbd>Y</kbd> <kbd>K</kbd></dt><dd>Open the engine cutaway or the car controls.</dd>
 <dt><kbd>F</kbd> <kbd>X</kbd></dt><dd>Toggle full screen or hide the interface.</dd>
 </dl>
+<p>Press <kbd>C</kbd> until you see <strong>Front tire</strong>. On supported GPUs, click <strong>Shutter</strong> to follow the spokes over a 1/180 second exposure. Press <kbd>P</kbd> for a sharp view of the rim and brake. Turn the shutter off if you need a higher frame rate.</p>
 <h2 id="hotlap">Watch a hot lap</h2>
 <p>Select <a href="./?mode=hotlap">Hot lap</a> in the garage. In Drive, open the course menu and choose a <strong>Demo lap</strong> with DSC on, MDM or DSC off. To use the current stability setting, click <strong>Hot lap</strong> or press <kbd>Shift</kbd> + <kbd>H</kbd>. The demo starts a fresh car on dry asphalt with your selected tune. The driver follows an optimized line using steering, pedals and DCT paddle shifts. Each run starts from rest and uses the same simulation as manual driving.</p>
 <p>Watch throttle on the right in green and braking on the left in red. Change camera with <kbd>C</kbd>. Steer, press a pedal or select <strong>Take over</strong> to drive. A full run pauses at the line with its time and top speed. Press <kbd>P</kbd> to continue or <strong>Run again</strong> to restart. Demo times are separate from personal bests. For an easier way to learn the course, open the course menu and choose <strong>Start sighting lap</strong>.</p>
@@ -40,7 +40,7 @@
 <p>Open the course menu to choose how the car responds when it hits a wall. Switching restarts the track session.</p>
 <dl>
 <dt>Practice</dt><dd>Drive through a slide, impact or spin with rigid body contact. Barrier impulses change your speed and rotation. Bodywork stays intact.</dd>
-<dt>Structural</dt><dd>The detailed crash solver calculates component damage. During impact the clock slows and the engine sound fades. Watch the elapsed impact time beside the map. Press <kbd>R</kbd> to restart.</dd>
+<dt>Structural</dt><dd>The detailed crash solver calculates component damage. During impact the clock slows and the engine sound fades. Beside the map, the clock shows solved contact time. On a slow calculation, <strong>Step</strong> counts the subdivisions completed in the current interval. Press <kbd>R</kbd> to restart.</dd>
 </dl>
 <p>Crash lab always uses the detailed solver. Use the same speed and barrier for each test when comparing damage.</p>
 <h2 id="labs">Look inside</h2>
@@ -54,7 +54,7 @@
 <h2 id="brakes">Braking</h2>
 <p>In Drive, press <kbd>Shift</kbd> + <kbd>B</kbd>. Pick a start speed and run a stop. Compare the pressure at each wheel, ABS activity and stopping distance. Select a pad to see where work turns into heat and how it spreads during cooling.</p>
 <h2>Crash lab</h2>
-<p>Choose an impact, set the speed and run it. The contact solver uses small time steps, so a short impact can take several seconds or longer to calculate. Let the measurement finish before seeking through the graphs. Toggle the barrier to examine the body. Reset to repair the car before the next run.</p>
+<p>Choose an impact, set the speed and run it. A test records 600 milliseconds of contact. This can take several minutes to calculate. The clock advances when each interval is complete. Wait for <strong>Measured</strong> before seeking through the graphs. Toggle the barrier to examine the body. Reset to repair the car before the next run.</p>
 <h2 id="offline">Interrupted downloads and offline play</h2>
 <p>When you start a mode, verified blocks are saved in this browser as they arrive. If your connection drops, resume in the same browser profile. After the first download, bookmark the garage for offline access. Browsers can reclaim storage. For an independent copy, choose <strong>Offline ZIP</strong>, extract the entire folder and open <strong>M2.html</strong> in Chrome. Keep the Mesh directory and Now.js together with the HTML files.</p>
 <p>Updates reuse the blocks already on your device. Until the new build is ready, use <strong>Play saved version</strong> to start the last complete build in the same mode. Keep an offline ZIP if you need a permanent copy. New versions arrive through the garage and won’t interrupt a drive.</p>
@@ -68,5 +68,15 @@
 <p><a href="https://polyhaven.com/a/studio_small_09">Studio Small 09</a> from Poly Haven is CC0. The game uses Three.js and meshoptimizer. Their notices are embedded in M2.html. The website uses Barlow Condensed, Inter Tight and IBM Plex Mono under the SIL Open Font License.</p>
 <footer>Independent fan project. BMW, the original artist and the parts manufacturers have no affiliation with or endorsement of F87 Lab.</footer>
 </main>
+<script>
+if(location.protocol==='file:'){
+  const back=document.querySelector('#back')
+  back.href='M2.html'
+  back.textContent='← Game'
+  for(const link of document.querySelectorAll('a[href^="./?mode="]')){
+    link.href='M2.html#'+new URL(link.href).searchParams.get('mode')
+  }
+}
+</script>
 </body>
 </html>
