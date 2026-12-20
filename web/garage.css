@@ -55,6 +55,9 @@ h1 span{display:block;font-size:.34em;letter-spacing:-.026em;margin:.1em 0 0 .05
 .secondary:hover{border-color:#ffffff96;background:#ffffff1c}
 .secondary svg{width:20px;height:20px}
 .installation{display:flex;align-items:center;gap:5px 15px;margin-top:13px;flex-wrap:wrap}
+#replay{font-size:13px;font-weight:630;border-bottom:1px solid #ffd17266;padding:4px 0}
+#replay span{font-size:11px;font-weight:480}
+#replay:hover{color:#ffeaad;border-color:#fff}
 #previous,#playOld{font-size:13px;font-weight:630;color:var(--gold);padding:5px 0;border-bottom:1px solid #ffd17266}
 #previous:hover,#playOld:hover{color:#ffeaad;border-color:#fff}
 #playOld{margin-bottom:22px}

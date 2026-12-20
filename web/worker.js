@@ -20,6 +20,8 @@ async function install(){
   async function pull(){
     while(next<assets.length){
       const [file,integrity]=assets[next++]
+      // Keep the optional data replay out of first play and game upgrades.
+      if(file==='laps.html')continue
       const prior=await site.match(url(file))
       if(prior) continue
       const response=await fetch(url(file)+'?build='+revision,{cache:'reload',integrity,credentials:'omit'})
@@ -41,7 +43,17 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 
 async function shell(path){
   const file=path||'index.html'
-  return (await (await caches.open(shellName)).match(url(file)))||fetch(url(file))
+  const site=await caches.open(shellName)
+  const prior=await site.match(url(file))
+  if(prior)return prior
+  if(file!=='laps.html')return fetch(url(file))
+  const [,integrity]=assets.find(([name])=>name===file)
+  const response=await fetch(url(file)+'?build='+revision,{cache:'reload',integrity,credentials:'omit'})
+  if(response.ok&&!response.redirected){
+    // The optional page is useful even if the browser has no storage left.
+    await site.put(url(file),response.clone()).catch(()=>{})
+  }
+  return response
 }
 async function play(path,v){
   const isPage=path==='play.html'

@@ -13,13 +13,14 @@ const rel=JSON.parse(fs.readFileSync('dist/release.json'))
 const types={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',ttf:'font/ttf',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml'}
 const entry='/f87-lab/'
 const remote=process.env.GAME_BASE
-let requests=0,blocked=false
+let requests=0,replays=0,blocked=false
 const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://local.invalid').pathname
   const item=pathname.substring(entry.length)||'index.html'
   const file=path.join('dist',item)
   if(!pathname.startsWith(entry)||item.includes('..')||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
   if(item.startsWith('blocks/'))requests++
+  if(item==='laps.html')replays++
   if(blocked)return res.writeHead(503).end()
   res.writeHead(200,{'Content-Type':types[item.split('.').pop()]||'application/octet-stream','Cache-Control':'no-cache'})
   fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res)
@@ -89,6 +90,34 @@ try{
  await capture('mobile')
  assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&[...document.querySelectorAll('[data-mode]')].every(b=>b.getBoundingClientRect().right<=innerWidth)))
  report('garage, controls, responsive layout and worker',expected.shell)
+ // No car download on a telemetry visit. One replay fetch must be enough
+ // to reopen a second lap with the network disabled.
+ if(!remote){
+   assert.equal(replays,0,'game preload fetched the optional replay')
+   assert.equal(requests,0)
+   await Promise.all([page.waitForNavigation({waitUntil:'load'}),click(page,'#replay')])
+   await page.waitForFunction(()=>document.querySelector('#carry')?.textContent.includes('Drift 6'))
+   assert.equal(replays,1)
+   await click(page,'#tiresTab')
+   assert(await page.evaluate(()=>document.querySelector('#cornerLoads').offsetWidth>0))
+   blocked=true
+   await page.setOfflineMode(true)
+   try{
+     await page.goto(url+'laps.html?lap=on&ms=4751&scope=open&view=circuit',{waitUntil:'load'})
+     await page.waitForFunction(()=>document.querySelector('#osc')?.offsetHeight>0)
+     const q=await page.evaluate(()=>[document.querySelector('#names button').getAttribute('aria-pressed'),
+       document.querySelector('#map').offsetWidth>0,document.querySelector('#rail').value])
+     assert.deepEqual(q,['true',true,'4751'])
+     assert.equal(replays,1)
+     assert.equal(requests,0)
+   }finally{
+     blocked=false
+     await page.setOfflineMode(false)
+   }
+   await page.goto(url,{waitUntil:'load'})
+   await page.waitForFunction(()=>!document.querySelector('#primaryMode').disabled)
+   report('four laps, offline trace, no game blocks fetched')
+ }
  if(!process.env.GAME_UI_ONLY){
    await page.setViewport({width:900,height:570,deviceScaleFactor:.8})
    const target=process.env.GAME_MODE||'drive'

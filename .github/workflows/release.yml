@@ -69,6 +69,7 @@ jobs:
           sparse-checkout: |
             scripts
             web/release.json
+            web/laps.html
           sparse-checkout-cone-mode: false
       - name: Verify HTTPS, version and sample block digests
         if: steps.current.outputs.ok == 'true'

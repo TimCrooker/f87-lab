@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 
 const game=audit()
 const target='dist'
-const allow=/^(?:(?:index|Guide|play)\.html|(?:garage|store)\.js|garage\.css|mark\.svg|game\.webmanifest|release\.json|media\/[a-z0-9-]+\.(?:webp|png|jpg|webm)|fonts\/[a-zA-Z0-9.-]+\.(?:woff2|ttf|OFL\.txt))$/
+const allow=/^(?:(?:index|Guide|play|laps)\.html|(?:garage|store)\.js|garage\.css|mark\.svg|game\.webmanifest|release\.json|media\/[a-z0-9-]+\.(?:webp|png|jpg|webm)|fonts\/[a-zA-Z0-9.-]+\.(?:woff2|ttf|OFL\.txt))$/
 const shell=[]
 rmSync(target,{recursive:true,force:true})
 function emit(file,data){
@@ -29,8 +29,8 @@ for(const file of readdirSync('web',{recursive:true}).sort()){
   shell.push([file,'sha256-'+createHash('sha256').update(data).digest('base64')])
 }
 const includes=new Set(shell.map(([path])=>path))
-for(const item of ['release.json','Guide.html','play.html','garage.js','store.js','index.html','media/cover.jpg','media/icon-512.png','media/icon-192.png'])assert(includes.has(item),item)
-for(const file of ['index.html','garage.css']){
+for(const item of ['release.json','laps.html','Guide.html','play.html','garage.js','store.js','index.html','media/cover.jpg','media/icon-512.png','media/icon-192.png'])assert(includes.has(item),item)
+for(const file of ['index.html','laps.html','garage.css']){
   for(const m of read(join(target,file),'utf8').matchAll(/(?:src="|href="|url\()([^"()#\s]+)/g)){
     if(m[1]==='./'||m[1].startsWith('https://'))continue
     assert(includes.has(m[1]),'Unknown local link '+m[1])
@@ -40,4 +40,4 @@ const source=read('web/worker.js','utf8')
 const revision=createHash('sha256').update(JSON.stringify(shell)).update(source).digest('hex').slice(0,20)
 emit('worker.js',source.replace('/*SHELL*/[]',JSON.stringify(shell)).replace('__SHELL_VERSION__',revision))
 emit('version.json',JSON.stringify({shell:revision,id:game.id,viewer:game.viewer,archive:game.sha256,bytes:game.bytes}))
-console.log('Built',revision,'·',shell.length,'precache entries')
+console.log('Built',revision,'·',shell.length,'verified resources')
